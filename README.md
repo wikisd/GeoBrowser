@@ -1,101 +1,138 @@
 # GeoBrowser
 
-一款基于 WebView2 (.NET) 开发的轻量级 Windows 桌面浏览器，支持独立网络代理设置、动态地理位置与时区同步，以及多平台媒体精准下载与自动分类归档。
+一款专为**跨境多环境防关联浏览**和**全平台视频/图片批量下载**打造的 Windows 桌面浏览器。
 
-[English Documentation](#english-documentation)
-
----
-<img width="1486" height="913" alt="31" src="https://github.com/user-attachments/assets/d4d588e4-66e3-4548-9954-2a41b8041f17" />
-
-## ✨ 核心功能
-
-- **独立代理与位置同步**
-  - 支持独立配置 HTTP / SOCKS5 代理，不影响系统全局网络设置。
-  - 支持一键同步当前代理出口 IP 的城市与时区定位，并自动在周边居民区范围内生成自然坐标偏移。
-- **多标签页与内存管理**
-  - 每个标签页均带有独立的 `×` 关闭按钮，支持一键关闭其他后台标签，及时释放底层浏览器进程内存。
-- **多平台媒体精准下载**
-  - 全面支持 **Instagram、Facebook、YouTube、X (Twitter) 与 TikTok**。
-  - **右键精准直下**：在网页任意图片或视频链接上右键点击，即可单条静默加入后台下载（完成后右下角弹出 5 秒自动关闭提示框）。
-  - **批量纯净提取**：自动过滤推广广告与侧边栏推荐，提取页面有效内容列表供勾选下载，并自动按 **`Downloads \ 平台 \ 账号名 \ 日期`** 归档保存。
-
-## 📥 软件下载
-
-请前往仓库右侧的 **[Releases 发行版页面](https://github.com/wikisd/GeoBrowser/releases)** 下载最新打包好的完整压缩包（内置完整运行依赖环境），解压至常规目录（如 `D:\GeoBrowser`）后，直接双击 **`GeoBrowser.exe`** 即可免安装运行。
-
-## 📦 运行依赖组件
-
-使用媒体下载功能前，请将以下开源组件放置于 `GeoBrowser.exe` 同级目录下（软件内置 `yt-dlp` 与 `gallery-dl` 一键在线更新功能）：
-
-- `yt-dlp.exe`
-- `ffmpeg.exe` & `ffprobe.exe`（需使用静态单文件版 / Static GPL Build）
-- `gallery-dl.exe`
-
-## 🚀 快速上手
-
-1. **配置代理**：勾选顶部 **“启用独立代理”**，选择 `socks5` 或 `http`，输入 `IP:端口`（例如 `192.168.1.1:7890`），点击 **“保存代理并重启”**。
-2. **同步定位**：切换网络节点后，无需重启软件，点击 **“🔄 同步当前IP定位”** 即可实时刷新所有页面的地理坐标与时区。
-3. **下载媒体**：
-   - 在网页上右键点击图片或视频链接，直接加入后台静默下载。
-   - 或点击顶部 **“⚡ 抓本页列表”**，勾选需要的内容批量下载。
-4. **多开隔离**：将整个软件文件夹复制一份，即可同时运行多套完全独立的账号与缓存环境（`BrowserData`）。
-
-## 🌐 IPv6 网络注意事项
-
-- **仅使用 IPv4 代理**：若本地网卡开启了 IPv6，但代理服务器仅转发 IPv4 流量，建议在 Windows 网卡属性中取消勾选 `Internet 协议版本 6 (TCP/IPv6)`，防止双栈网站直接通过本地 IPv6 连接。
-- **使用 IPv6 代理**：请确保代理服务端已开启 IPv6 路由转发；填写 IPv6 代理地址时需使用英文中括号括起，格式为 `[IPv6地址]:端口`。
-
-## 📄 免责声明
-
-本工具仅供个人网页浏览、网络环境测试及个人离线归档公开媒体使用。使用下载功能时，请遵守各平台的服务条款及当地版权法律法规。
+它不仅能让你浏览器的**公网 IP、所在地区、系统时区和语言**自动保持一致，还内置了强大的批量下载器，支持一键保存 **YouTube、TikTok、Instagram、Facebook、X (Twitter)** 的高清视频与原图。
+<img width="2238" height="1217" alt="d3134702-7d2e-4a4d-9855-3ae0bcaa4e6e" src="https://github.com/user-attachments/assets/4f6cd2e6-e1c2-4a7b-bca0-6d228368858c" />
 
 ---
 
-<a id="english-documentation"></a>
+## 它能帮你解决什么问题？
 
-# GeoBrowser (English)
+1. **避免“IP 在国外、时间还在国内”导致的环境暴露**
+   * 填好代理并点击 **「检测代理」** 后，软件会自动识别代理出口所在的国家、城市和时区，并把浏览器的**定位、时区、时间格式、语言**全部自动改成和代理一致，同时屏蔽 WebRTC 真实内网/公网 IP 泄漏。
+   * **防泄漏安全门禁**：只要开启了代理模式，在点击「检测代理」成功之前，浏览器会自动拦截网页打开，防止手快在代理未就绪时直接把真实 IP 暴露出去。
+2. **多开网页不卡顿、省内存**
+   * 每个标签页按需加载，关闭标签页后彻底清理后台进程，长时间挂机也不会把电脑内存吃满。
+3. **内置多平台媒体下载器**
+   * 支持 **YouTube、TikTok、Instagram、Facebook、X (Twitter)** 链接批量粘贴下载。
+   * 自动按“平台 / 博主名字 / 日期”建文件夹分类整理，不用自己一个个重命名。
+   * 可直接借用当前浏览器的登录状态，需要登录才能看的帖子或高清视频也能直接下载。
+4. **中英文界面随时切换**
+   * 支持简体中文和 English 一键切换，所有按钮、右键菜单和下载器界面同步生效。
 
-A lightweight Windows desktop browser built on WebView2 (.NET), featuring isolated proxy configuration, dynamic geolocation/timezone synchronization, and multi-platform media downloading with automatic folder organization.
+---
 
-## ✨ Key Features
+## 重要注意事项（使用前必看！）
 
-- **Isolated Proxy & Location Sync**
-  - Supports custom HTTP and SOCKS5 proxies without affecting system-wide network settings.
-  - One-click synchronization of browser geolocation and timezone based on the current proxy exit IP, with automatic neighborhood-level coordinate offset.
-- **Multi-Tab Memory Management**
-  - Independent tab management with quick-close buttons (`×`) and a "Close Other Tabs" option to release underlying WebView2 process memory promptly.
-- **Precision Media Downloader**
-  - Supports **Instagram, Facebook, YouTube, X (Twitter), and TikTok**.
-  - **Context Menu Download**: Right-click any image or video link to download single items silently in the background with 5-second toast notifications.
-  - **Batch Extraction**: Extracts clean post and video lists from feeds or creator profiles while filtering out promoted content, with automatic folder archiving (`Downloads \ Platform \ Account \ Date`).
+### 1. 关于代理与“防泄漏”的正确用法（非常关键！）
+很多人以为电脑上开了普通代理软件，打开浏览器就不会泄漏真实位置——**这是最常见的误区！**
+* **必须使用“全协议代理”或网关型代理**：
+  * 如果你只在本地开了普通的局部 HTTP 代理，浏览器底层的部分连接（如 UDP / WebRTC / DNS 查询）仍可能绕过代理直接走本地宽带，导致**IP 显示在国外，但真实网络出口或 DNS 依然暴露**。
+  * **推荐做法**：使用支持**全协议转发（TCP + UDP）的代理节点**（例如软路由全局/规则网关，或支持完整 SOCKS5 / HTTP 全流量接管的本地代理端口），在 GeoBrowser 顶部代理栏填入对应的 `socks5://127.0.0.1:端口` 或 `http://127.0.0.1:端口`。
+* **带账号密码的 SOCKS5 代理限制**：
+  * 浏览器内核（Chromium）本身不支持直接在地址里写 `socks5://账号:密码@IP:端口`。
+  * 如果你的远程节点带账号密码，请先用本地代理客户端或软路由中转成一个**本地无密码端口**（如 `socks5://127.0.0.1:7890`），再填进 GeoBrowser。
+* **每次启动或换节点，务必先点「检测代理」**：
+  * 只有看到顶部状态栏显示出正确的**出口 IP、国家地区和时区**后，浏览器的时区和定位才会完成自动对齐；没点检测前浏览器会自动锁住网页不让访问，这是正常的防泄漏保护。
 
-## 📥 Download
+### 2. 首次使用下载功能前，先装好下载组件
+* 为了控制安装包体积，软件本身不打包下载引擎。
+* 首次使用下载功能前，请双击运行文件夹里的 **`首次打开环境下载.bat`**，或者打开软件里的 **下载管理器 -> 点击「一键更新组件」**，等它自动把 `yt-dlp`、`gallery-dl` 和 `ffmpeg` 下载完成即可。
 
-Please visit the **[Releases Page](https://github.com/wikisd/GeoBrowser/releases)** on the right sidebar to download the latest pre-packaged archive (bundled with all required runtime binaries). Extract it to a standard folder (e.g., `D:\GeoBrowser`) and run **`GeoBrowser.exe`** directly without installation.
+---
 
-## 📦 Prerequisites
+## 快速上手步骤
 
-Place the following open-source binaries in the same directory as `GeoBrowser.exe` before running media download tasks (built-in one-click updater is included for `yt-dlp` and `gallery-dl`):
+1. **下载解压**：在右侧 **[Releases](../../releases)** 下载最新压缩包，解压到任意文件夹（建议放 D 盘，例如 `D:\GeoBrowser`，不要放在桌面或 C 盘需要管理员权限的目录）。
+2. **安装运行环境**（如双击打不开再装）：
+   * 需要电脑安装 **.NET 10.0 Desktop Runtime (x64)**（[微软官方下载](https://dotnet.microsoft.com/download/dotnet/10.0)）和 **WebView2 Runtime**（Win11 自带，Win10 如提示缺少按提示安装即可）。
+3. **初始化下载引擎**：双击运行目录里的 **`首次打开环境下载.bat`**，等待命令行窗口自动下载完 3 个核心工具。
+4. **启动使用**：
+   * 双击 **`GeoBrowser.exe`** 打开浏览器。
+   * 在顶部填入代理地址（不挂代理可直接选 `直连`）-> 点击 **「检测代理」** -> 顶部显示出口 IP 与时区后即可正常上网或点击 **「下载管理器」** 批量保存视频图片。
 
-- `yt-dlp.exe`
-- `ffmpeg.exe` & `ffprobe.exe` (Static GPL Build)
-- `gallery-dl.exe`
+---
 
-## 🚀 Quick Start
+## 文件夹说明
 
-1. **Switch Language (Optional)**: Click the **"🌐 EN"** button on the top proxy bar to switch the entire interface to English.
-2. **Setup Proxy**: Check **"Enable Proxy (IP:Port)"**, select `socks5` or `http`, enter `IP:Port` (e.g., `192.168.1.1:7890`), and click **"Save & Restart"**.
-3. **Sync Location**: Whenever switching proxy nodes, click **"🔄 Sync IP Location"** to update browser coordinates and timezone in real time.
-4. **Download Media**:
-   - Right-click any media/link on a webpage to download immediately in the background.
-   - Or click **"⚡ Extract Page"** on the top bar to batch-select posts from the current page.
-5. **Multi-Instance**: Copy the entire application folder to run multiple completely isolated browser profiles (`BrowserData`).
+```text
+GeoBrowser/
+├── GeoBrowser.exe                  # 主程序（双击它启动）
+├── GeoBrowser.dll                  # 程序核心文件
+├── GeoBrowser.deps.json            # 运行依赖配置
+├── GeoBrowser.runtimeconfig.json   # .NET 环境配置
+├── runtimes/                       # 浏览器内核运行库
+├── Microsoft.Web.WebView2.*.dll    # 浏览器控件支持文件
+├── 首次打开环境下载.bat             # 第一次用之前双击它，自动下载视频下载器组件
+├── README.txt                      # 本地简易说明
+└── Tools/                          # 存放 yt-dlp / gallery-dl / ffmpeg（运行脚本后自动生成）
 
-## 🌐 IPv6 Network Notes
+免责声明
+本工具仅用于个人学习、网络环境测试及合规的公开媒体资料个人收藏归档。使用时请遵守当地法律法规及各平台的用户协议，切勿用于任何违规用途。
 
-- **IPv4 Proxy Only**: If your local network has IPv6 enabled while your proxy server only forwards IPv4 traffic, disable `Internet Protocol Version 6 (TCP/IPv6)` in your Windows network adapter settings to prevent dual-stack websites from bypassing the proxy via local IPv6.
-- **IPv6 Proxy Support**: Ensure IPv6 routing is enabled on your proxy server. When entering an IPv6 proxy address, enclose it in square brackets (e.g., `[2001:db8::1]:7890`).
+# GeoBrowser
 
-## 📄 Disclaimer
+A Windows desktop browser designed specifically for **cross-border, multi-environment browsing** (with anti-detection/anti-linking features) and **bulk downloading of videos and images** from various platforms.
 
-This tool is intended for personal web browsing, network testing, and archiving publicly accessible media for personal offline viewing. Please comply with the terms of service of respective websites and local copyright laws.
+Beyond ensuring that your browser’s **public IP, geographic location, system time zone, and language** remain perfectly aligned, it features a powerful built-in bulk downloader. This allows you to save high-definition videos and original-quality images from **YouTube, TikTok, Instagram, Facebook, and X (Twitter)** with a single click.
+
+---
+
+## What problems does it solve?
+
+1. **Prevents "environment leaks" (e.g., an overseas IP address paired with a local system time)**
+* Once you’ve configured your proxy and clicked **"Detect Proxy,"** the software automatically identifies the proxy’s country, city, and time zone. It then syncs your browser’s **geolocation, time zone, time format, and language** to match the proxy, while simultaneously blocking WebRTC leaks that could otherwise expose your actual local or public IP address. 
+* **Security Safeguard:** When proxy mode is enabled, the browser prevents any web pages from loading until the "Detect Proxy" check is successfully completed—ensuring you don’t accidentally expose your real IP address before the proxy is ready.
+2. **Efficient performance with multiple tabs (low memory usage)**
+* Each tab loads only what is necessary, and background processes are thoroughly cleared when a tab is closed—preventing your computer’s memory from becoming overloaded, even during long sessions.
+3. **Built-in multi-platform media downloader**
+* Supports bulk downloading via pasted links from **YouTube, TikTok, Instagram, Facebook, and X (Twitter)**. 
+* Automatically organizes files into folders based on "Platform / Creator Name / Date," eliminating the need for manual renaming. 
+* Leverages your current browser login session, allowing you to download posts or high-definition videos that would otherwise require a user account to access.
+4. **Seamless switching between Chinese and English interfaces**
+* Easily toggle between Simplified Chinese and English; all buttons, right-click menus, and the downloader interface update instantly. ---
+
+## Important Notes (Must Read Before Use!)
+
+### 1. Proper Use of Proxies and "Leak Prevention" (Crucial!)
+Many users mistakenly believe that simply running a standard proxy application on their computer prevents their real location from being exposed while browsing—**this is a very common misconception!**
+* **You must use a "full-protocol proxy" or a gateway-level proxy:**
+* If you only enable a basic, local HTTP proxy, certain low-level browser connections (such as UDP, WebRTC, or DNS queries) may bypass the proxy and connect directly via your local internet service. This can result in a scenario where your **IP address appears to be in another country, while your actual network exit point or DNS requests remain exposed.**
+* **Recommended approach:** Use a proxy node that supports **full-protocol forwarding (TCP + UDP)**—for example, via a "soft router" (gateway) configured for global or rule-based routing, or a local proxy client that handles full-traffic redirection (SOCKS5/HTTP). Enter the corresponding proxy address (e.g., `socks5://127.0.0.1:port` or `http://127.0.0.1:port`) into the proxy field at the top of GeoBrowser.
+* **Limitations regarding SOCKS5 proxies with authentication (username/password):**
+* The browser engine (Chromium) does not natively support proxy addresses formatted as `socks5://username:password@IP:port`. 
+* If your remote proxy node requires a username and password, please first use a local proxy client or a soft router to relay the connection to a **local, password-free port** (e.g., `socks5://127.0.0.1:7890`), then enter that into GeoBrowser.
+* **Always click "Check Proxy" after launching the application or switching proxy nodes:**
+* The browser’s timezone and geolocation settings will only automatically synchronize once the correct **exit IP, country/region, and timezone** are displayed in the status bar at the top. Before this check is performed, the browser will automatically block access to websites—this is an intentional security feature designed to prevent data leaks.
+
+### 2. Install the download component before using the download feature for the first time
+* To keep the software's installation package size small, the download engine is not included by default. * Before using the download feature for the first time, please double-click and run **`首次打开环境下载.bat`** (Initial Environment Setup) located in the folder, or go to **Download Manager** within the software and click **"Update All Components."** Wait for the program to automatically download `yt-dlp`, `gallery-dl`, and `ffmpeg`.
+
+---
+
+## Quick Start Guide
+
+1. **Download and Extract**: Download the latest archive from the **[Releases](../../releases)** section on the right and extract it to a folder of your choice (placing it on the D: drive—e.g., `D:\GeoBrowser`—is recommended; avoid your desktop or directories on the C: drive that require administrator privileges).
+2. **Install Runtime Environment** (only necessary if the application fails to launch):
+* Ensure that **.NET 10.0 Desktop Runtime (x64)** ([download from Microsoft](https://dotnet.microsoft.com/download/dotnet/10.0)) and **WebView2 Runtime** are installed on your computer. (WebView2 is included by default in Windows 11; for Windows 10, simply follow any on-screen prompts if it is missing.)
+3. **Initialize Download Engine**: Double-click **`首次打开环境下载.bat`** in the directory and wait for the command-line window to finish downloading the three core tools.
+4. **Launch and Use**:
+* Double-click **`GeoBrowser.exe`** to open the browser. 
+* Enter your proxy address at the top (or select "Direct Connection" if you are not using a proxy), then click **"Test Proxy."** Once your exit IP and time zone appear at the top, you can browse the web normally or use the **"Download Manager"** to batch-save videos and images. ---
+
+## Folder Contents
+
+```text
+GeoBrowser/
+├── GeoBrowser.exe                  # Main application (double-click to launch)
+├── GeoBrowser.dll                  # Core application file
+├── GeoBrowser.deps.json            # Runtime dependency configuration
+├── GeoBrowser.runtimeconfig.json   # .NET environment configuration
+├── runtimes/                       # Browser engine runtime libraries
+├── Microsoft.Web.WebView2.*.dll    # Support files for the browser control
+├── 首次打开环境下载.bat             # Double-click this before first use to automatically download video downloader components
+├── README.txt                      # Basic local instructions
+└── Tools/                          # Directory for yt-dlp / gallery-dl / ffmpeg (automatically generated after running the script)
+Disclaimer
+This tool is intended solely for personal study, network environment testing, and the archiving of publicly available media for personal use. Please ensure compliance with all local laws, regulations, and the terms of service of the respective platforms. Do not use this tool for any illicit or unauthorized purposes.
