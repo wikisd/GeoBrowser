@@ -6,10 +6,13 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-	<NoWarn>MSB3277;CS8602</NoWarn>
-	<AssemblyName>GeoBrowser</AssemblyName>
-	<AssemblyTitle>GeoBrowser</AssemblyTitle>
-	<ApplicationIcon>LOGO.ico</ApplicationIcon>
+    <NoWarn>MSB3277;CS8602</NoWarn>
+    <AssemblyName>GeoBrowser</AssemblyName>
+    <AssemblyTitle>GeoBrowser</AssemblyTitle>
+    <ApplicationIcon>LOGO.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <StartupObject></StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,5 +22,17 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
   </ItemGroup>
+
+	<ItemGroup>
+		<None Update="Tools\*.exe">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="README.txt">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Update="首次打开环境下载.bat">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
 
 </Project>

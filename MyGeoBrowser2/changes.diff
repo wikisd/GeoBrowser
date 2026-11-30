@@ -1,0 +1,227 @@
+--- /dev/fd/63	2026-11-30 06:36:14.867023787 +0000
++++ /dev/fd/62	2026-11-30 06:36:14.867023787 +0000
+@@ -482,11 +482,16 @@
+ 
+                     if (page == tabControl.SelectedTab)
+                     {
++                        SetMemoryTargetLow(wv.CoreWebView2, false);
+                         wv.CoreWebView2.Resume();
+                     }
+-                    else if (!wv.CoreWebView2.IsSuspended)
++                    else
+                     {
+-                        try { await wv.CoreWebView2.TrySuspendAsync(); } catch { }
++                        SetMemoryTargetLow(wv.CoreWebView2, true);
++                        if (!wv.CoreWebView2.IsSuspended)
++                        {
++                            try { await wv.CoreWebView2.TrySuspendAsync(); } catch { }
++                        }
+                     }
+                 }
+             };
+@@ -1558,7 +1563,32 @@
+                 }
+             }
+             tabControl.TabPages.RemoveAt(index);
++            page.Dispose();   // RemoveAt 不会释放 TabPage 本身
++        }
++        private bool memoryLowForMinimized;
++
++        /// <summary>WebView2 官方的内存目标：Low 会在页面不可见时更积极地回收内存（恢复时可能稍慢）。</summary>
++        private static void SetMemoryTargetLow(CoreWebView2 core, bool low)
++        {
++            try { core.MemoryUsageTargetLevel = low ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal; }
++            catch { }
+         }
++
++        protected override void OnSizeChanged(EventArgs e)
++        {
++            base.OnSizeChanged(e);
++            if (tabControl == null) return;
++            bool minimized = this.WindowState == FormWindowState.Minimized;
++            if (minimized == memoryLowForMinimized) return;
++            memoryLowForMinimized = minimized;
++            foreach (TabPage page in tabControl.TabPages)
++            {
++                var wv = page.Tag as WebView2;
++                if (wv?.CoreWebView2 == null) continue;
++                SetMemoryTargetLow(wv.CoreWebView2, minimized || page != tabControl.SelectedTab);
++            }
++        }
++
+         private static void CleanupStaleTaskCookieFiles()
+         {
+             try
+@@ -1862,10 +1892,21 @@
+             if (wv?.CoreWebView2 == null) return false;
+             try
+             {
+-                // 直接替换为新时区，不先解除覆写，避免短暂暴露 Windows 本机时区。
+-                await wv.CoreWebView2.CallDevToolsProtocolMethodAsync(
+-                    "Emulation.setTimezoneOverride",
+-                    JsonSerializer.Serialize(new { timezoneId = currentTimezone }));
++                // 应用期间先撤销“已就绪”标记：此时任何新的 http(s) 导航都会被拦截
++                geoApplied.Remove(wv.CoreWebView2);
++
++                // 首次设置或与当前相同：直接成功，没有“解除覆写”的空窗期。
++                // Chromium 在“已有不同时区的覆写”时会报 already in effect，只有这种情况才先解除再设置。
++                string tzArgs = JsonSerializer.Serialize(new { timezoneId = currentTimezone });
++                try
++                {
++                    await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setTimezoneOverride", tzArgs);
++                }
++                catch
++                {
++                    await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setTimezoneOverride", "{\"timezoneId\":\"\"}");
++                    await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setTimezoneOverride", tzArgs);
++                }
+ 
+                 await wv.CoreWebView2.CallDevToolsProtocolMethodAsync(
+                     "Emulation.setGeolocationOverride",
+--- /dev/fd/63	2026-11-30 06:36:14.909244428 +0000
++++ /dev/fd/62	2026-11-30 06:36:14.909244428 +0000
+@@ -345,6 +345,29 @@
+             AppendLog($"[成功] 已提取 {items.Count} 条纯净内容，可在列表中核对账号与链接。");
+         }
+ 
++        /// <summary>流式下载到磁盘：先写 .tmp，完成后原子替换。内存占用恒定（约 80KB 缓冲），不会产生 LOH 大数组。</summary>
++        private static async Task<long> DownloadToFileAsync(HttpClient http, string url, string destPath, CancellationToken token = default)
++        {
++            string tmp = destPath + ".tmp";
++            try
++            {
++                using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
++                resp.EnsureSuccessStatusCode();
++                await using (var src = await resp.Content.ReadAsStreamAsync(token))
++                await using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
++                {
++                    await src.CopyToAsync(fs, 81920, token);
++                }
++                long size = new FileInfo(tmp).Length;
++                File.Move(tmp, destPath, overwrite: true);
++                return size;
++            }
++            finally
++            {
++                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
++            }
++        }
++
+         private async Task UpdateAllToolsAsync(string? proxyUrl)
+         {
+             Directory.CreateDirectory(ToolsDir);
+@@ -362,9 +385,8 @@
+             try
+             {
+                 AppendLog(">>> 正在更新 yt-dlp.exe ...");
+-                byte[] data = await http.GetByteArrayAsync("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe");
+-                await File.WriteAllBytesAsync(YtDlpExePath, data);
+-                AppendLog($"[成功] yt-dlp.exe 更新完成！({data.Length / 1024.0 / 1024.0:F2} MB)");
++                long ytSize = await DownloadToFileAsync(http, "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe", YtDlpExePath);
++                AppendLog($"[成功] yt-dlp.exe 更新完成！({ytSize / 1024.0 / 1024.0:F2} MB)");
+             }
+             catch (Exception ex)
+             {
+@@ -396,9 +418,8 @@
+                     throw new Exception("未在最新 Release 中找到 gallery-dl_windows.exe");
+ 
+                 AppendLog($">>> 正在下载 gallery-dl.exe ...");
+-                byte[] glData = await http.GetByteArrayAsync(downloadUrl);
+-                await File.WriteAllBytesAsync(GalleryDlExePath, glData);
+-                AppendLog($"[成功] gallery-dl.exe 更新完成！({glData.Length / 1024.0 / 1024.0:F2} MB)");
++                long glSize = await DownloadToFileAsync(http, downloadUrl!, GalleryDlExePath);
++                AppendLog($"[成功] gallery-dl.exe 更新完成！({glSize / 1024.0 / 1024.0:F2} MB)");
+             }
+             catch (Exception ex)
+             {
+@@ -409,10 +430,12 @@
+             {
+                 AppendLog(">>> 正在更新 deno.exe (YouTube JS 运行时) ...");
+                 string denoZip = Path.Combine(Path.GetTempPath(), "deno_update.zip");
+-                byte[] denoBytes = await http.GetByteArrayAsync("https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip");
+-                await File.WriteAllBytesAsync(denoZip, denoBytes);
+-                System.IO.Compression.ZipFile.ExtractToDirectory(denoZip, ToolsDir, overwriteFiles: true);
+-                File.Delete(denoZip);
++                try
++                {
++                    await DownloadToFileAsync(http, "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip", denoZip);
++                    System.IO.Compression.ZipFile.ExtractToDirectory(denoZip, ToolsDir, overwriteFiles: true);
++                }
++                finally { try { if (File.Exists(denoZip)) File.Delete(denoZip); } catch { } }
+                 AppendLog("[成功] deno.exe 更新完成！");
+             }
+             catch (Exception ex)
+@@ -425,22 +448,24 @@
+             {
+                 AppendLog(">>> 正在更新 ffmpeg.exe 与 ffprobe.exe (体积较大，请稍候) ...");
+                 string ffZip = Path.Combine(Path.GetTempPath(), "ffmpeg_update.zip");
+-                string ffTempDir = Path.Combine(Path.GetTempPath(), "ffmpeg_extract_" + Guid.NewGuid().ToString("N"));
+-                byte[] ffBytes = await http.GetByteArrayAsync("https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip");
+-                await File.WriteAllBytesAsync(ffZip, ffBytes);
+-
+-                System.IO.Compression.ZipFile.ExtractToDirectory(ffZip, ffTempDir, overwriteFiles: true);
+-                foreach (string exeName in new[] { "ffmpeg.exe", "ffprobe.exe" })
++                try
+                 {
+-                    string? found = Directory.GetFiles(ffTempDir, exeName, SearchOption.AllDirectories).FirstOrDefault();
+-                    if (found != null)
+-                    {
+-                        File.Copy(found, Path.Combine(ToolsDir, exeName), overwrite: true);
++                    // 流式落盘（不再把 80MB+ 的压缩包整个读进内存 / 大对象堆）
++                    await DownloadToFileAsync(http, "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip", ffZip);
++
++                    // 只从压缩包里取出需要的两个 exe，不再整包解压到临时目录
++                    using var zip = System.IO.Compression.ZipFile.OpenRead(ffZip);
++                    foreach (string exeName in new[] { "ffmpeg.exe", "ffprobe.exe" })
++                    {
++                        var entry = zip.Entries.FirstOrDefault(en => en.Name.Equals(exeName, StringComparison.OrdinalIgnoreCase));
++                        if (entry == null) throw new FileNotFoundException("压缩包中未找到 " + exeName);
++                        string dest = Path.Combine(ToolsDir, exeName);
++                        string tmp = dest + ".tmp";
++                        System.IO.Compression.ZipFileExtensions.ExtractToFile(entry, tmp, overwrite: true);
++                        File.Move(tmp, dest, overwrite: true);
+                     }
+                 }
+-
+-                File.Delete(ffZip);
+-                Directory.Delete(ffTempDir, recursive: true);
++                finally { try { if (File.Exists(ffZip)) File.Delete(ffZip); } catch { } }
+                 AppendLog("[成功] ffmpeg.exe 与 ffprobe.exe 更新完成！");
+             }
+             catch (Exception ex)
+@@ -1028,10 +1053,9 @@
+                 {
+                     token.ThrowIfCancellationRequested();
+                     var (mUrl, ext) = mediaDownloadList[i];
+-                    byte[] bytes = await client.GetByteArrayAsync(mUrl, token);
+                     string fileName = $"X_{tweetId}_{i + 1}{ext}";
+                     string fullPath = Path.Combine(exactSaveFolder, fileName);
+-                    await File.WriteAllBytesAsync(fullPath, bytes, token);
++                    await DownloadToFileAsync(client, mUrl, fullPath, token);   // 流式落盘，视频不再整个进内存
+                     savedCount++;
+                     AppendLog($"[成功] 已保存推文媒体 ({savedCount}/{mediaDownloadList.Count}): {fileName}");
+                 }
+@@ -1457,6 +1481,13 @@
+                 txtLog.Invoke(new Action(() => AppendLog(text)));
+                 return;
+             }
++            // 日志框只保留最近一段，避免文本无限增长
++            if (txtLog.TextLength > 24000)
++            {
++                string t = txtLog.Text;
++                int cut = t.IndexOf('\n', t.Length - 12000);
++                txtLog.Text = cut >= 0 ? t.Substring(cut + 1) : t.Substring(t.Length - 12000);
++            }
+             txtLog.AppendText(text + Environment.NewLine);
+         }
+     }
+--- /dev/fd/63	2026-11-30 06:36:14.919530877 +0000
++++ /dev/fd/62	2026-11-30 06:36:14.919530877 +0000
+@@ -11,6 +11,7 @@
+     <AssemblyTitle>GeoBrowser</AssemblyTitle>
+     <ApplicationIcon>LOGO.ico</ApplicationIcon>
+     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
++    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+   </PropertyGroup>
+ 
+   <ItemGroup>
