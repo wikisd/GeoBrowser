@@ -2,19 +2,19 @@
 
 [简体中文](#zh-cn) | [English](#en-us)
 
----
 
-<img width="2238" height="1217" alt="d3134702-7d2e-4a4d-9855-3ae0bcaa4e6e" src="https://github.com/user-attachments/assets/4f6cd2e6-e1c2-4a7b-bca0-6d228368858c" />
-<a id="zh-cn"></a>
-
----
 
 ## 简体中文
 
 一款专为**跨境多环境防关联浏览**和**全平台视频/图片批量下载**打造的 Windows 桌面浏览器。
 
 它不仅能让浏览器的**公网 IP、所在地区、系统时区和语言**自动保持一致，还内置了强大的批量下载器，支持一键保存 **YouTube、TikTok、Instagram、Facebook、X (Twitter)** 的高清视频与原图。
+---
 
+<img width="2238" height="1217" alt="d3134702-7d2e-4a4d-9855-3ae0bcaa4e6e" src="https://github.com/user-attachments/assets/4f6cd2e6-e1c2-4a7b-bca0-6d228368858c" />
+<a id="zh-cn"></a>
+
+---
 ### 它能帮你解决什么问题？
 
 1. **避免“IP 在国外、时间还在国内”导致的环境暴露**
