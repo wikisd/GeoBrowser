@@ -1,8 +1,11 @@
-
----
 # GeoBrowser
 
-[简体中文](#简体中文) | [English](#english)
+[简体中文](#zh-cn) | [English](#en-us)
+
+---
+
+<img width="2238" height="1217" alt="d3134702-7d2e-4a4d-9855-3ae0bcaa4e6e" src="https://github.com/user-attachments/assets/4f6cd2e6-e1c2-4a7b-bca0-6d228368858c" />
+<a id="zh-cn"></a>
 
 ---
 
@@ -11,8 +14,6 @@
 一款专为**跨境多环境防关联浏览**和**全平台视频/图片批量下载**打造的 Windows 桌面浏览器。
 
 它不仅能让浏览器的**公网 IP、所在地区、系统时区和语言**自动保持一致，还内置了强大的批量下载器，支持一键保存 **YouTube、TikTok、Instagram、Facebook、X (Twitter)** 的高清视频与原图。
-
-<img width="2238" height="1217" alt="d3134702-7d2e-4a4d-9855-3ae0bcaa4e6e" src="https://github.com/user-attachments/assets/4f6cd2e6-e1c2-4a7b-bca0-6d228368858c" />
 
 ### 它能帮你解决什么问题？
 
@@ -76,73 +77,84 @@ GeoBrowser/
 ├── README.txt                      # 本地简易说明
 └── Tools/                          # 存放 yt-dlp / gallery-dl / ffmpeg（运行脚本后自动生成）
 ```
-## 免责声明
+
+### 免责声明
+
 本工具仅用于个人学习、网络环境测试及合规的公开媒体资料个人收藏归档。使用时请遵守当地法律法规及各平台的用户协议，切勿用于任何违规用途。
 
-English
-A Windows desktop browser designed specifically for cross-border, multi-environment browsing (anti-association) and multi-platform batch media downloading.
+---
 
-Beyond ensuring that your browser's public IP, geographic location, system time zone, and language remain aligned, it includes a built-in batch downloader supporting one-click saving of HD videos and original images from YouTube, TikTok, Instagram, Facebook, and X (Twitter).
+<a id="en-us"></a>
 
-What problems does it solve?
-Prevents "environment leaks" (e.g., an overseas IP address paired with a local system time)
+## English
 
-Once you've configured your proxy and clicked "Detect Proxy", the software automatically identifies the proxy's country, city, and time zone, syncing the browser's geolocation, time zone, time format, and language while blocking WebRTC local/public IP leaks.
+A Windows desktop browser designed specifically for **cross-border, multi-environment browsing** (anti-association) and **multi-platform batch media downloading**.
 
-Leak-Prevention Security Gate: When proxy mode is enabled, the browser blocks all web pages from loading until "Detect Proxy" succeeds, preventing accidental exposure of your real IP before the proxy is ready.
+Beyond ensuring that your browser's **public IP, geographic location, system time zone, and language** remain aligned, it includes a built-in batch downloader supporting one-click saving of HD videos and original images from **YouTube, TikTok, Instagram, Facebook, and X (Twitter)**.
 
-Efficient multi-tab performance with low memory usage
+### What problems does it solve?
 
-Tabs load on demand, and background processes are thoroughly cleared when a tab is closed—preventing memory bloat during long sessions.
+1. **Prevents "environment leaks" (e.g., an overseas IP address paired with a local system time)**
+   * Once you've configured your proxy and clicked **"Detect Proxy"**, the software automatically identifies the proxy's country, city, and time zone, syncing the browser's geolocation, time zone, time format, and language while blocking WebRTC local/public IP leaks.
+   * **Leak-Prevention Security Gate**: When proxy mode is enabled, the browser blocks all web pages from loading until **"Detect Proxy"** succeeds, preventing accidental exposure of your real IP before the proxy is ready.
+2. **Efficient multi-tab performance with low memory usage**
+   * Tabs load on demand, and background processes are thoroughly cleared when a tab is closed—preventing memory bloat during long sessions.
+3. **Built-in multi-platform media downloader**
+   * Supports batch link pasting from YouTube, TikTok, Instagram, Facebook, and X (Twitter).
+   * Automatically organizes downloads into folders structured as `Platform / Creator Name / Date`.
+   * Shares the active browser session, allowing downloads of login-restricted posts and high-definition streams.
+4. **Instant Chinese / English UI switching**
+   * Switch between **简体中文** and **English** with one click across all buttons, context menus, and the download manager.
 
-Built-in multi-platform media downloader
+---
 
-Supports batch link pasting from YouTube, TikTok, Instagram, Facebook, and X (Twitter).
+### Important Notes (Read Before Use)
 
-Automatically organizes downloads into folders structured as Platform / Creator Name / Date.
+#### 1. Proper Proxy & Leak-Prevention Usage
+* **Full-Protocol or Gateway Proxy Required**:
+  * Standard local HTTP proxies may allow underlying browser connections (UDP / WebRTC / DNS queries) to bypass the proxy via your local network.
+  * **Recommended Setup**: Use a proxy node or soft-router gateway supporting full-protocol forwarding (TCP + UDP), and enter the local port (`socks5://127.0.0.1:PORT` or `http://127.0.0.1:PORT`) in the top bar.
+* **Authenticated SOCKS5 Proxies**:
+  * Chromium does not natively support inline credentials (`socks5://user:pass@ip:port`). Forward authenticated upstream nodes into a **local passwordless port** (e.g., `socks5://127.0.0.1:7890`) via a local proxy client or gateway first.
+* **Always Click "Detect Proxy" First**:
+  * Time zone and geolocation alignment only activates after the status bar displays the verified exit IP, region, and time zone. Web access remains locked until detection completes.
 
-Shares the active browser session, allowing downloads of login-restricted posts and high-definition streams.
+#### 2. Install Download Components Before First Download
+* To keep the package lightweight, download engines are not bundled by default.
+* Run `首次打开环境下载.bat` in the folder or open **Download Manager** -> **"Update Components"** inside the app to automatically fetch `yt-dlp`, `gallery-dl`, and `ffmpeg`.
 
-Instant Chinese / English UI switching
+---
 
-Switch between 简体中文 and English with one click across all buttons, context menus, and the download manager.
+### Quick Start
 
-Important Notes (Read Before Use)
-1. Proper Proxy & Leak-Prevention Usage
-Full-Protocol or Gateway Proxy Required:
+1. **Download & Extract**: Grab the latest archive from [Releases](../../releases) and extract it to a non-system folder (e.g., `D:\GeoBrowser`). Do not run directly inside the archive.
+2. **Runtime Prerequisites** (if the app fails to launch):
+   * Install **.NET 10.0 Desktop Runtime (x64)** and **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 11).
+3. **Initialize Download Engines**: Double-click `首次打开环境下载.bat` and wait for the 3 core tools to finish downloading.
+4. **Launch**:
+   * Double-click `GeoBrowser.exe`.
+   * Enter your proxy address at the top (or select **Direct** if not using a proxy) -> click **"Detect Proxy"** -> browse or open **Download Manager** once the exit IP and time zone appear.
 
-Standard local HTTP proxies may allow underlying browser connections (UDP / WebRTC / DNS queries) to bypass the proxy via your local network.
+---
 
-Recommended Setup: Use a proxy node or soft-router gateway supporting full-protocol forwarding (TCP + UDP), and enter the local port (socks5://127.0.0.1:PORT or http://127.0.0.1:PORT) in the top bar.
+### Directory Structure
 
-Authenticated SOCKS5 Proxies:
+```text
+GeoBrowser/
+├── GeoBrowser.exe                  # Main executable (double-click to launch)
+├── GeoBrowser.dll                  # Core application library
+├── GeoBrowser.deps.json            # Runtime dependencies manifest
+├── GeoBrowser.runtimeconfig.json   # .NET runtime configuration
+├── runtimes/                       # Browser engine runtime libraries
+├── Microsoft.Web.WebView2.*.dll    # WebView2 control support files
+├── 首次打开环境下载.bat              # Run once before first download to fetch media tools
+├── README.txt                      # Local quick-start guide
+└── Tools/                          # Stores yt-dlp / gallery-dl / ffmpeg (auto-generated)
+```
 
-Chromium does not natively support inline credentials (socks5://user:pass@ip:port). Forward authenticated upstream nodes into a local passwordless port (e.g., socks5://127.0.0.1:7890) via a local proxy client or gateway first.
+### Disclaimer
 
-Always Click "Detect Proxy" First:
-
-Time zone and geolocation alignment only activates after the status bar displays the verified exit IP, region, and time zone. Web access remains locked until detection completes.
-
-2. Install Download Components Before First Download
-To keep the package lightweight, download engines are not bundled by default.
-
-Run 首次打开环境下载.bat in the folder or open Download Manager -> "Update Components" inside the app to automatically fetch yt-dlp, gallery-dl, and ffmpeg.
-
-Quick Start
-Download & Extract: Grab the latest archive from [suspicious link removed] and extract it to a non-system folder (e.g., D:\GeoBrowser). Do not run directly inside the archive.
-
-Runtime Prerequisites (if the app fails to launch):
-
-Install .NET 10.0 Desktop Runtime (x64) and Microsoft Edge WebView2 Runtime (pre-installed on Windows 11).
-
-Initialize Download Engines: Double-click 首次打开环境下载.bat and wait for the 3 core tools to finish downloading.
-
-Launch:
-
-Double-click GeoBrowser.exe.
-
-Enter your proxy address at the top (or select Direct if not using a proxy) -> click "Detect Proxy" -> browse or open Download Manager once the exit IP and time zone appear.
-
+This tool is intended strictly for personal learning, network environment testing, and compliant personal archiving of publicly available media. Please comply with local laws and the Terms of Service of each platform.
 ## Disclaimer
 This tool is intended strictly for personal learning, network environment testing, and compliant personal archiving of publicly available media. Please comply with local laws and the Terms of Service of each platform.
 
