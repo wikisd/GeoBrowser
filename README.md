@@ -135,5 +135,6 @@ GeoBrowser/
 ├── 首次打开环境下载.bat             # Double-click this before first use to automatically download video downloader components
 ├── README.txt                      # Basic local instructions
 └── Tools/                          # Directory for yt-dlp / gallery-dl / ffmpeg (automatically generated after running the script)
-Disclaimer
+```
+## Disclaimer
 This tool is intended solely for personal study, network environment testing, and the archiving of publicly available media for personal use. Please ensure compliance with all local laws, regulations, and the terms of service of the respective platforms. Do not use this tool for any illicit or unauthorized purposes.
